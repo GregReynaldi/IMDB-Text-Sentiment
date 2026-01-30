@@ -6,11 +6,11 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104.1-green.svg)](https://fastapi.tiangolo.com/)
 [![BERT](https://img.shields.io/badge/BERT-Transformers-orange.svg)](https://huggingface.co/transformers/)
 
-## 📋 Project Overview
+## Project Overview
 
 A professional sentiment analysis system for IMDB movie reviews using both traditional machine learning and modern transformer models. The project includes a complete pipeline from data exploration to model deployment with a professional web interface.
 
-### ✨ Key Features
+### Key Features
 
 - **Advanced Sentiment Analysis**: Uses fine-tuned BERT transformer model for accurate sentiment classification
 - **Professional Web Interface**: Modern, responsive UI with real-time results visualization
@@ -19,7 +19,7 @@ A professional sentiment analysis system for IMDB movie reviews using both tradi
 - **API Access**: RESTful API for easy integration with other systems
 - **High Accuracy**: 94%+ accuracy on test dataset
 
-## 🛠️ Technologies Used
+## Technologies Used
 
 | Category | Technologies |
 |----------|-------------|
@@ -30,7 +30,7 @@ A professional sentiment analysis system for IMDB movie reviews using both tradi
 | **Frontend** | HTML5, CSS3, JavaScript |
 | **API Documentation** | Swagger UI (built-in FastAPI) |
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 IMDB Text Sentiment/
@@ -53,7 +53,7 @@ IMDB Text Sentiment/
 └── README.md             # This documentation
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -85,7 +85,7 @@ IMDB Text Sentiment/
    pip install -r requirements.txt
    ```
 
-### 📊 Data Exploration & Model Training
+### Data Exploration & Model Training
 
 Follow these steps to generate the models (since we're not uploading the models to GitHub):
 
@@ -135,7 +135,7 @@ This notebook will:
 
 **Note**: BERT training requires a GPU with at least 8GB VRAM. Training time is approximately 45-60 minutes on a modern GPU.
 
-## 🖥️ Running the Web Application
+## Running the Web Application
 
 Once you have trained the models, start the FastAPI application:
 
@@ -172,7 +172,7 @@ uvicorn main:app --reload --port 8000
 }
 ```
 
-## 📈 Model Performance
+## Model Performance
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 |-------|----------|-----------|--------|----------|
@@ -180,12 +180,12 @@ uvicorn main:app --reload --port 8000
 | LinearSVC | 89.5% | 0.90 | 0.89 | 0.89 |
 | Naive Bayes | 86.2% | 0.87 | 0.85 | 0.86 |
 
-## 🎯 Sentiment Classification
+## Sentiment Classification
 
 - **0**: Negative sentiment
 - **1**: Positive sentiment
 
-## 📝 Example Usage
+## Example Usage
 
 ### Example 1: Positive Review
 
@@ -207,7 +207,7 @@ Sentiment: Negative (0)
 Confidence: 99.87%
 ```
 
-## 🔧 Customization
+## Customization
 
 ### Adding New Models
 
@@ -226,7 +226,7 @@ Confidence: 99.87%
 - **BERT Model**: Modify parameters in `modernTransformers.ipynb`
 - **Traditional ML**: Adjust hyperparameters in `traditionalML.ipynb`
 
-## 📚 Documentation
+## Documentation
 
 ### Jupyter Notebooks
 
@@ -238,7 +238,7 @@ Confidence: 99.87%
 
 Access the interactive API documentation at `http://localhost:8000/docs` when the application is running.
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
@@ -250,18 +250,18 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 4. Include appropriate documentation
 5. Test your changes thoroughly
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [IMDB Dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) for providing the movie review data
 - [Hugging Face Transformers](https://huggingface.co/transformers/) for BERT implementation
 - [FastAPI](https://fastapi.tiangolo.com/) for the web framework
 - [scikit-learn](https://scikit-learn.org/) for traditional machine learning algorithms
 
-## 📞 Contact
+## Contact
 
 - **GitHub**: [GregReynaldi](https://github.com/GregReynaldi)
 - **Email**: [gregoriusreynaldi@gmail.com](mailto:gregoriusreynaldi@gmail.com)
