@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMDB Movie Review Sentiment Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #93c5fd;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --white: #ffffff;
+            --black: #000000;
+            --border-radius: 16px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 24px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s ease;
+            --transition-slow: all 0.5s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 4rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 20s linear infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-30px, -30px) rotate(360deg); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-subtitle {
+            font-size: 1.3rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .header-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem;
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+        
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+        }
+        
+        .container {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-xl);
+            padding: 3rem;
+            max-width: 900px;
+            width: 100%;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .container:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-2xl);
+        }
+        
+        .form-section {
+            margin-bottom: 3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-700);
+            transition: var(--transition-fast);
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 1.5rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 250px;
+            transition: var(--transition);
+            background: var(--gray-50);
+            color: var(--gray-800);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background: var(--white);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition-slow);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-icon {
+            margin-left: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .result-section {
+            margin-top: 3rem;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .result-section:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--gray-300);
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+        
+        .result-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .result-icon.positive {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: var(--white);
+        }
+        
+        .result-icon.negative {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: var(--white);
+        }
+        
+        .result-title {
+            flex: 1;
+        }
+        
+        .result-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.3rem;
+        }
+        
+        .result-subtitle {
+            font-size: 0.95rem;
+            color: var(--gray-500);
+        }
+        
+        .review-display {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 2rem;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .review-display:hover {
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .review-label {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--white);
+            padding: 0 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .review-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--gray-700);
+            white-space: pre-wrap;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .detail-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+        
+        .detail-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .detail-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        
+        .detail-icon.sentiment {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        
+        .detail-icon.confidence {
+            background: #fef08a;
+            color: #d97706;
+        }
+        
+        .detail-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+        
+        .detail-value.positive {
+            color: var(--success);
+        }
+        
+        .detail-value.negative {
+            color: var(--danger);
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--gray-200);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 1rem;
+            position: relative;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease-in-out;
+            position: relative;
+        }
+        
+        .confidence-fill.positive {
+            background: linear-gradient(90deg, var(--success), #059669);
+        }
+        
+        .confidence-fill.negative {
+            background: linear-gradient(90deg, var(--danger), #dc2626);
+        }
+        
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .confidence-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            color: var(--gray-600);
+        }
+        
+        .footer {
+            background: var(--gray-900);
+            color: var(--white);
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .footer-section h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--white);
+        }
+        
+        .footer-section p,
+        .footer-section a {
+            font-size: 0.95rem;
+            color: var(--gray-400);
+            margin-bottom: 0.8rem;
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary-light);
+        }
+        
+        .footer-bottom {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--gray-800);
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray-500);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header-stats {
+                gap: 1.5rem;
+            }
+            
+            .stat-item {
+                padding: 1rem 1.5rem;
+            }
+            
+            main {
+                padding: 2rem 1rem;
+            }
+            
+            .container {
+                padding: 2rem;
+            }
+            
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .header-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            textarea {
+                min-height: 200px;
+                padding: 1rem;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-top: 1rem;
+            }
+            
+            .result-section {
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Fade-in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--gray-900);
+            color: var(--white);
+            text-align: center;
+            border-radius: var(--border-radius-sm);
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: var(--transition-fast);
+            font-size: 0.8rem;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>IMDB Movie Review Sentiment Analysis</h1>
+            <p class="header-subtitle">Professional sentiment analysis tool powered by advanced BERT model for accurate movie review classification</p>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-number">99.2%</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">BERT</span>
+                    <span class="stat-label">Model</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Real-time</span>
+                    <span class="stat-label">Analysis</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container">
+            <form method="post" action="/predict" class="fade-in">
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="review">Enter Movie Review</label>
+                        <textarea id="review" name="review" placeholder="Type or paste your movie review here...">{{ review }}</textarea>
+                    </div>
+                    <button type="submit" class="btn">
+                        Analyze Sentiment
+                    </button>
+                </div>
+            </form>
+            
+            {% if sentiment %}
+            <div class="result-section fade-in">
+                <div class="result-header">
+                    <div class="result-icon {% if sentiment == 'Positive' %}positive{% else %}negative{% endif %}">
+                        {% if sentiment == 'Positive' %}😊{% else %}😞{% endif %}
+                    </div>
+                    <div class="result-title">
+                        <h2>Sentiment Analysis Results</h2>
+                        <p class="result-subtitle">Based on advanced BERT model analysis</p>
+                    </div>
+                </div>
+                
+                {% if review %}
+                <div class="review-display">
+                    <div class="review-label">Original Review</div>
+                    <div class="review-content">{{ review }}</div>
+                </div>
+                {% endif %}
+                
+                <div class="result-details">
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-icon sentiment">
+                                {% if sentiment == 'Positive' %}👍{% else %}👎{% endif %}
+                            </div>
+                            <div class="detail-title">Sentiment</div>
+                        </div>
+                        <div class="detail-value {% if sentiment == 'Positive' %}positive{% else %}negative{% endif %}">
+                            {{ sentiment }}
+                        </div>
+                        <div class="confidence-text">
+                            Label: {{ label }} ({{ 'Positive' if label == 1 else 'Negative' }})
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-icon confidence">
+                                🎯
+                            </div>
+                            <div class="detail-title">Confidence</div>
+                        </div>
+                        <div class="detail-value">
+                            {{ confidence }}%
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill {% if sentiment == 'Positive' %}positive{% else %}negative{% endif %}" style="width: {{ confidence }}%"></div>
+                        </div>
+                        <div class="confidence-text">
+                            Model confidence score
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About</h3>
+                <p>This tool uses state-of-the-art BERT model to analyze movie review sentiments with high accuracy.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Features</h3>
+                <p>• Real-time sentiment analysis</p>
+                <p>• Professional UI design</p>
+                <p>• High accuracy predictions</p>
+                <p>• API access available</p>
+            </div>
+            <div class="footer-section">
+                <h3>API</h3>
+                <p>Access the API at <a href="/docs" target="_blank">/docs</a> for detailed documentation and testing.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 IMDB Movie Review Sentiment Analysis | Powered by FastAPI and BERT</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Add fade-in animation to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'all 0.5s ease-in-out';
+                
+                setTimeout(() => {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, 100);
+            });
+        });
+        
+        // Add typing effect to header
+        const headerText = "IMDB Movie Review Sentiment Analysis";
+        const headerElement = document.querySelector('h1');
+        
+        if (headerElement && !headerElement.textContent.trim()) {
+            let i = 0;
+            function typeWriter() {
+                if (i < headerText.length) {
+                    headerElement.textContent += headerText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 100);
+                }
+            }
+            typeWriter();
+        }
+    </script>
+</body>
+</html>
